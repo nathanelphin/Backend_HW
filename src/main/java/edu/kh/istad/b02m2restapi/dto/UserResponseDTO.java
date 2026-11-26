@@ -7,11 +7,12 @@ import lombok.Setter;
 import java.util.UUID;
 
 
-@Setter
-public class UserResponseDTO {
 
-    private @Getter UUID id;
-    private @Getter String name;
-    private @Getter String username;
+public record UserResponseDTO (
 
-}
+
+
+    UUID id,
+    String name,
+    String username
+    )  {}

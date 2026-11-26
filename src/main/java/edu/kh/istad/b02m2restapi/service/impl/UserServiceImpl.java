@@ -1,13 +1,16 @@
 package edu.kh.istad.b02m2restapi.service.impl;
 
+import edu.kh.istad.b02m2restapi.Mapper.UserMapper;
 import edu.kh.istad.b02m2restapi.dto.UserResponseDTO;
 import edu.kh.istad.b02m2restapi.model.User;
 import edu.kh.istad.b02m2restapi.repository.UserRepository;
 import edu.kh.istad.b02m2restapi.service.UserServices;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -18,52 +21,44 @@ import java.util.UUID;
 public class UserServiceImpl implements UserServices {
 
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
+
+    @Override
+    public Page<UserResponseDTO> getAllWithPaging(int pageNumber, int pageSize) {
+
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
+        return userRepository.findAll(pageable)
+                .map(userMapper::mapUsertoUserResponse);
+
+    }
+
+
 
     @Override
     public List<UserResponseDTO> getAll() {
 
-
-        List<UserResponseDTO> responseDTO = new ArrayList<>();
-
-        for (User user:userRepository.selectAll()){
-
-            UserResponseDTO response = new UserResponseDTO();
-
-            response.setId(user.getId());
-            response.setName(user.getName());
-            response.setUsername(user.getUsername());
-
-            responseDTO.add(response);
-        }
-
-        return responseDTO;
+        return userRepository.findAll()
+                .stream()
+                .map(userMapper::mapUsertoUserResponse)
+                .toList();
     }
 
     @Override
     public UserResponseDTO getById(UUID id) {
-        User user = userRepository.selectById(id)
-                .orElseThrow();
-
-        UserResponseDTO responseDTO = new UserResponseDTO();
-
-        responseDTO.setId(user.getId());
-        responseDTO.setName(user.getName());
-        responseDTO.setUsername(user.getUsername());
-
-        return responseDTO;
+         return userRepository.findById(id)
+                .map(userMapper::mapUsertoUserResponse)
+                .orElse(null);
     }
 
     @Override
-    public User deleteById(UUID id) {
-        User user = userRepository.selectById(id)
-                .orElseThrow();
-        userRepository.delete(id);
-        return user;
+    public UserResponseDTO deleteById(UUID id) {
+        return userRepository.findById(id)
+                .map(userMapper::mapUsertoUserResponse)
+                .orElse(null);
     }
 
     @Override
     public User insert(User user) {
-        userRepository.insert(user);
-        return user;
+        return userRepository.save(user);
     }
 }
